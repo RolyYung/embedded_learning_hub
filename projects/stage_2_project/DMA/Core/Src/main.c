@@ -118,7 +118,7 @@ int main(void)
 	  }
 	  if(rxRestart == 1){
 		  rxRestart = 0;
-		  if(HAL_UART_Receive_DMA(&huart1, rxData, sizeof(rxData)) == HAL_OK){
+		  if(HAL_UART_Receive_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
 			  rxRestart = 1;
 		  }
 	  }
