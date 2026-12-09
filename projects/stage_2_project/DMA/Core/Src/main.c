@@ -45,7 +45,9 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint8_t rxData[8];
+uint8_t rxData[32];
+volatile uint16_t rxLen = 0;
+
 volatile uint8_t txReady = 1;
 volatile uint8_t rxReady = 0;
 volatile uint8_t rxRestart = 0;
@@ -94,8 +96,10 @@ int main(void)
   MX_DMA_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  if (HAL_UART_Receive_DMA (&huart1, rxData, sizeof(rxData) ) != HAL_OK){
+  if (HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData) ) != HAL_OK){
 	  Error_Handler();
+  }else{
+	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
   }
 
   /* USER CODE END 2 */
@@ -107,7 +111,7 @@ int main(void)
 	if(rxReady == 1 && txReady == 1){
 		txReady = 0;
 
-		if(HAL_UART_Transmit_DMA(&huart1, rxData, sizeof(rxData)) == HAL_OK){
+		if(HAL_UART_Transmit_DMA(&huart1, rxData, rxLen) == HAL_OK){
 			rxReady = 0;
 		}else{
 			txReady = 1;
@@ -116,8 +120,10 @@ int main(void)
 
 	if(rxRestart == 1){
 		rxRestart = 0;
-		if(HAL_UART_Receive_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
+		if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
 			rxRestart = 1;
+		}else{
+			__HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
 		}
 	}
 
@@ -165,8 +171,9 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
 	if(huart->Instance == USART1){
+		rxLen = Size;
 		rxReady = 1;
 	}
 }
