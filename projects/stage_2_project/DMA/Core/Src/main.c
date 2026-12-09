@@ -48,8 +48,8 @@
 uint8_t rxData[32];
 volatile uint16_t rxLen = 0;
 
-volatile uint8_t txReady = 1;
 volatile uint8_t rxReady = 0;
+volatile uint8_t txReady = 1;
 volatile uint8_t rxRestart = 0;
 /* USER CODE END PV */
 
@@ -96,12 +96,11 @@ int main(void)
   MX_DMA_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  if (HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData) ) != HAL_OK){
-	  Error_Handler();
+  if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
+  	Error_Handler();
   }else{
 	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
   }
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -110,7 +109,6 @@ int main(void)
   {
 	if(rxReady == 1 && txReady == 1){
 		txReady = 0;
-
 		if(HAL_UART_Transmit_DMA(&huart1, rxData, rxLen) == HAL_OK){
 			rxReady = 0;
 		}else{
@@ -122,11 +120,10 @@ int main(void)
 		rxRestart = 0;
 		if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
 			rxRestart = 1;
-		}else{
-			__HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
-		}
+	    }else{
+	    	__HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
+	    }
 	}
-
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -185,7 +182,6 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart){
 		HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_6);
 	}
 }
-
 /* USER CODE END 4 */
 
 /**
