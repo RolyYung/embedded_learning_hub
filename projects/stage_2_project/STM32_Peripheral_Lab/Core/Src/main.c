@@ -108,6 +108,7 @@ int main(void)
 	  Error_Handler();
   }
 
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -132,11 +133,29 @@ int main(void)
 		    }
 	  }
 
-	  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, 100);
-	  HAL_Delay(2000);
+	  /* 连续短鸣两次 */
+	  for (int i = 0; i < 2; i++)
+	  {
+	      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
+	      HAL_Delay(100);
 
-	  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, 900);
-	  HAL_Delay(2000);
+	      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
+	      HAL_Delay(100);
+	  }
+
+	  /* 渐亮：占空比从 0% 增加到 100% */
+	  for (int pulse = 0; pulse <= 1000; pulse += 10)
+	  {
+	      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
+	      HAL_Delay(20);
+	  }
+
+	  /* 渐暗：占空比从 100% 减少到 0% */
+	  for (int pulse = 1000; pulse >= 0; pulse -= 10)
+	  {
+	      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
+	      HAL_Delay(20);
+	  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
