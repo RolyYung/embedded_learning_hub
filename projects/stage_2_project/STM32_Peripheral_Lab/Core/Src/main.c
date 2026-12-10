@@ -110,11 +110,10 @@ int main(void)
 	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
   }
 
+  // start TIM
   if(HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_4) != HAL_OK){
 	  Error_Handler();
   }
-
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -140,33 +139,26 @@ int main(void)
 	  }
 
 	  uint32_t now = HAL_GetTick();
+	  if(now - ledLastTick >= 20){
+		  ledLastTick = now;
 
-	  if ((uint32_t)(now - ledLastTick) >= 20)
-	  {
-	      ledLastTick = now;
-
-	      pulse += pulseStep;
-
-	      if (pulse >= 1000)
-	      {
-	          pulse = 1000;
-	          pulseStep = -10;
-	      }
-	      else if (pulse <= 0)
-	      {
-	          pulse = 0;
-	          pulseStep = 10;
-	      }
-
-	      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
+		  pulse += pulseStep;
+		  if(pulse >= 1000){
+			  pulse = 1000;
+			  pulseStep = -10;
+		  }
+		  else if(pulse <= 0){
+			  pulse = 0;
+			  pulseStep = 10;
+		  }
+		  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
 	  }
 
-	  if ((uint32_t)(now - buzzerLastTick) >= 500)
-	  {
-	      buzzerLastTick = now;
-
-	      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_6);
+	  if(now - buzzerLastTick >= 500){
+		  buzzerLastTick = now;
+		  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_6);
 	  }
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
