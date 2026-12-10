@@ -26,7 +26,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -62,6 +62,7 @@ uint32_t buzzerLastTick = 0;
 
 volatile uint32_t lightAdc = 0;
 uint32_t adcLastTick = 0;
+char lightText[32];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -184,10 +185,22 @@ int main(void)
 		  }
 
 		  lightAdc = HAL_ADC_GetValue(&hadc1);
+		  int len = snprintf(lightText, sizeof(lightText),
+		                     "ADC: %lu\r\n", (unsigned long)lightAdc);
 
 		  if (HAL_ADC_Stop(&hadc1) != HAL_OK)
 		  {
 			  Error_Handler();
+		  }
+		  if (len > 0 && len < (int)sizeof(lightText) && txReady == 1)
+		  {
+		      if (HAL_UART_Transmit(&huart1,
+		                            (uint8_t *)lightText,
+		                            (uint16_t)len,
+		                            100) != HAL_OK)
+		      {
+		          Error_Handler();
+		      }
 		  }
 	  }
 
