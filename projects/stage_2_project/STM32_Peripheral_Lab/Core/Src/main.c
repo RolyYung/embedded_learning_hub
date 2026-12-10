@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "adc.h"
 #include "dma.h"
 #include "tim.h"
 #include "usart.h"
@@ -58,6 +59,9 @@ int pulse = 0;
 int pulseStep = 10;
 
 uint32_t buzzerLastTick = 0;
+
+volatile uint32_t lightAdc = 0;
+uint32_t adcLastTick = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -103,6 +107,7 @@ int main(void)
   MX_DMA_Init();
   MX_USART1_UART_Init();
   MX_TIM2_Init();
+  MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
   if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
 	  Error_Handler();
@@ -114,6 +119,13 @@ int main(void)
   if(HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_4) != HAL_OK){
 	  Error_Handler();
   }
+
+  if (HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK)
+  {
+      Error_Handler();
+  }
+
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -154,9 +166,29 @@ int main(void)
 		  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
 	  }
 
-	  if(now - buzzerLastTick >= 500){
-		  buzzerLastTick = now;
-		  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_6);
+//	  if(now - buzzerLastTick >= 2000){
+//		  buzzerLastTick = now;
+//		  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_6);
+//	  }
+
+	  if(now - adcLastTick >= 200){
+		  adcLastTick = now;
+		  if (HAL_ADC_Start(&hadc1) != HAL_OK)
+		  {
+			  Error_Handler();
+		  }
+
+		  if (HAL_ADC_PollForConversion(&hadc1, 10) != HAL_OK)
+		  {
+			  Error_Handler();
+		  }
+
+		  lightAdc = HAL_ADC_GetValue(&hadc1);
+
+		  if (HAL_ADC_Stop(&hadc1) != HAL_OK)
+		  {
+			  Error_Handler();
+		  }
 	  }
 
     /* USER CODE END WHILE */
@@ -174,6 +206,7 @@ void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
 
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
@@ -197,6 +230,12 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_0) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_ADC;
+  PeriphClkInit.AdcClockSelection = RCC_ADCPCLK2_DIV2;
+  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
   {
     Error_Handler();
   }
