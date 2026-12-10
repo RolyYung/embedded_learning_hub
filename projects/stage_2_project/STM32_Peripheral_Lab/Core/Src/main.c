@@ -52,6 +52,12 @@ volatile uint16_t rxLen = 0;
 volatile uint8_t rxReady = 0;
 volatile uint8_t txReady = 1;
 volatile uint8_t rxRestart = 0;
+
+uint32_t ledLastTick = 0;
+int pulse = 0;
+int pulseStep = 10;
+
+uint32_t buzzerLastTick = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -133,28 +139,33 @@ int main(void)
 		    }
 	  }
 
-	  /* 连续短鸣两次 */
-	  for (int i = 0; i < 2; i++)
-	  {
-	      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
-	      HAL_Delay(100);
+	  uint32_t now = HAL_GetTick();
 
-	      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
-	      HAL_Delay(100);
+	  if ((uint32_t)(now - ledLastTick) >= 20)
+	  {
+	      ledLastTick = now;
+
+	      pulse += pulseStep;
+
+	      if (pulse >= 1000)
+	      {
+	          pulse = 1000;
+	          pulseStep = -10;
+	      }
+	      else if (pulse <= 0)
+	      {
+	          pulse = 0;
+	          pulseStep = 10;
+	      }
+
+	      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
 	  }
 
-	  /* 渐亮：占空比从 0% 增加到 100% */
-	  for (int pulse = 0; pulse <= 1000; pulse += 10)
+	  if ((uint32_t)(now - buzzerLastTick) >= 500)
 	  {
-	      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
-	      HAL_Delay(20);
-	  }
+	      buzzerLastTick = now;
 
-	  /* 渐暗：占空比从 100% 减少到 0% */
-	  for (int pulse = 1000; pulse >= 0; pulse -= 10)
-	  {
-	      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
-	      HAL_Delay(20);
+	      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_6);
 	  }
     /* USER CODE END WHILE */
 
