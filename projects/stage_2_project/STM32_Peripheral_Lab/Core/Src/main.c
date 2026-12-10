@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "dma.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -95,11 +96,16 @@ int main(void)
   MX_GPIO_Init();
   MX_DMA_Init();
   MX_USART1_UART_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
 	  Error_Handler();
   }else{
 	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
+  }
+
+  if(HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_4) != HAL_OK){
+	  Error_Handler();
   }
 
   /* USER CODE END 2 */
@@ -125,6 +131,12 @@ int main(void)
 		  	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
 		    }
 	  }
+
+	  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, 100);
+	  HAL_Delay(2000);
+
+	  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, 900);
+	  HAL_Delay(2000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
