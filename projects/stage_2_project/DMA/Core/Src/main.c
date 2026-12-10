@@ -97,33 +97,34 @@ int main(void)
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
-  	Error_Handler();
+	  Error_Handler();
   }else{
 	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
   }
-  /* USER CODE END 2 */
+
+/* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	if(rxReady == 1 && txReady == 1){
-		txReady = 0;
-		if(HAL_UART_Transmit_DMA(&huart1, rxData, rxLen) == HAL_OK){
-			rxReady = 0;
-		}else{
-			txReady = 1;
-		}
-	}
+	  if(rxReady == 1 && txReady == 1){
+		  txReady = 0;
+		  if(HAL_UART_Transmit_DMA(&huart1, rxData, rxLen) != HAL_OK){
+			  txReady = 1;
+		  }else{
+			  rxReady = 0;
+		  }
 
-	if(rxRestart == 1){
-		rxRestart = 0;
-		if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
-			rxRestart = 1;
-	    }else{
-	    	__HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
-	    }
-	}
+	  }
+	  if(rxRestart == 1){
+		  rxRestart = 0;
+		  if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
+		  	  rxRestart = 1;
+		    }else{
+		  	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
+		    }
+	  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
