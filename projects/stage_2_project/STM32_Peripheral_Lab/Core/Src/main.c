@@ -60,9 +60,8 @@ int pulseStep = 10;
 
 uint32_t buzzerLastTick = 0;
 
-volatile uint32_t lightAdc = 0;
-uint32_t adcLastTick = 0;
-char lightText[32];
+uint16_t lightAdc = 0;
+uint32_t lastAdcTick = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -121,11 +120,9 @@ int main(void)
 	  Error_Handler();
   }
 
-  if (HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK)
-  {
-      Error_Handler();
+  if(HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK){
+	  Error_Handler();
   }
-
 
   /* USER CODE END 2 */
 
@@ -172,47 +169,26 @@ int main(void)
 //		  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_6);
 //	  }
 
-	  if(now - adcLastTick >= 200){
-		  adcLastTick = now;
-		  if (HAL_ADC_Start(&hadc1) != HAL_OK)
-		  {
+	  if(now - lastAdcTick >= 200){
+		  lastAdcTick = now;
+		  if(HAL_ADC_Start(&hadc1) != HAL_OK){
 			  Error_Handler();
 		  }
 
-		  if (HAL_ADC_PollForConversion(&hadc1, 10) != HAL_OK)
-		  {
+		  if(HAL_ADC_PollForConversion(&hadc1, 10) != HAL_OK){
 			  Error_Handler();
 		  }
 
 		  lightAdc = HAL_ADC_GetValue(&hadc1);
-		  int len = snprintf(lightText, sizeof(lightText),
-		                     "ADC: %lu\r\n", (unsigned long)lightAdc);
 
-		  if (HAL_ADC_Stop(&hadc1) != HAL_OK)
-		  {
+		  uint32_t adcPulse = (4095U - lightAdc) * 1000U / 4095U;
+		  __HAL_TIM_SET_COMPARE(&htim2,  TIM_CHANNEL_4, adcPulse);
+
+		  if(HAL_ADC_Stop(&hadc1) != HAL_OK){
 			  Error_Handler();
 		  }
-
-		  uint32_t lightPulse = (4095U - lightAdc) * 1000U / 4095U;
-		  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, lightPulse);
-//		  if(lightAdc < 2600){
-//			  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, 1000);
-//		  }else if(lightAdc > 3200){
-//			  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, 0);
-//		  }
-
-		  if (len > 0 && len < (int)sizeof(lightText) && txReady == 1)
-		  {
-		      if (HAL_UART_Transmit(&huart1,
-		                            (uint8_t *)lightText,
-		                            (uint16_t)len,
-		                            100) != HAL_OK)
-		      {
-		          Error_Handler();
-		      }
-		  }
-
 	  }
+
 
     /* USER CODE END WHILE */
 
