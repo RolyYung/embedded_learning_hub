@@ -170,6 +170,31 @@ int main(void)
 			  rxReady = 0;
 			  continue;
 		  }
+		  if(rxData[0] != 0x01){
+			  rxReady = 0;
+			  rxRestart = 1;
+			  continue;
+		  }
+		  if(rxData[1] != 0x06){
+			  rxReady = 0;
+			  rxRestart = 1;
+			  continue;
+		  }
+
+		  volatile uint16_t registerAddress = (rxData[2] << 8) | rxData[3];
+		  volatile uint16_t registerValue   = (rxData[4] << 8) | rxData[5];
+
+		  if(registerAddress != 0x0000){
+			  rxReady = 0;
+			  rxRestart = 1;
+			  continue;
+		  }
+		  if(registerValue != 0 && registerValue != 1000){
+			  rxReady = 0;
+			  rxRestart = 1;
+			  continue;
+		  }
+		  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, registerValue);
 		  txReady = 0;
 		  if(HAL_UART_Transmit_DMA(&huart1, rxData, rxLen) != HAL_OK){
 			  txReady = 1;
@@ -220,8 +245,8 @@ int main(void)
 
 		  lightAdc = HAL_ADC_GetValue(&hadc1);
 
-		  uint32_t adcPulse = (4095U - lightAdc) * 1000U / 4095U;
-		  __HAL_TIM_SET_COMPARE(&htim2,  TIM_CHANNEL_4, adcPulse);
+//		  uint32_t adcPulse = (4095U - lightAdc) * 1000U / 4095U;
+//		  __HAL_TIM_SET_COMPARE(&htim2,  TIM_CHANNEL_4, adcPulse);
 
 		  if(HAL_ADC_Stop(&hadc1) != HAL_OK){
 			  Error_Handler();
