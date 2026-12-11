@@ -152,20 +152,20 @@ int main(void)
 	  }
 
 	  uint32_t now = HAL_GetTick();
-	  if(now - ledLastTick >= 20){
-		  ledLastTick = now;
-
-		  pulse += pulseStep;
-		  if(pulse >= 1000){
-			  pulse = 1000;
-			  pulseStep = -10;
-		  }
-		  else if(pulse <= 0){
-			  pulse = 0;
-			  pulseStep = 10;
-		  }
-		  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
-	  }
+//	  if(now - ledLastTick >= 20){
+//		  ledLastTick = now;
+//
+//		  pulse += pulseStep;
+//		  if(pulse >= 1000){
+//			  pulse = 1000;
+//			  pulseStep = -10;
+//		  }
+//		  else if(pulse <= 0){
+//			  pulse = 0;
+//			  pulseStep = 10;
+//		  }
+//		  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, pulse);
+//	  }
 
 //	  if(now - buzzerLastTick >= 2000){
 //		  buzzerLastTick = now;
@@ -192,6 +192,15 @@ int main(void)
 		  {
 			  Error_Handler();
 		  }
+
+		  uint32_t lightPulse = (4095U - lightAdc) * 1000U / 4095U;
+		  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, lightPulse);
+//		  if(lightAdc < 2600){
+//			  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, 1000);
+//		  }else if(lightAdc > 3200){
+//			  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, 0);
+//		  }
+
 		  if (len > 0 && len < (int)sizeof(lightText) && txReady == 1)
 		  {
 		      if (HAL_UART_Transmit(&huart1,
@@ -202,6 +211,7 @@ int main(void)
 		          Error_Handler();
 		      }
 		  }
+
 	  }
 
     /* USER CODE END WHILE */
