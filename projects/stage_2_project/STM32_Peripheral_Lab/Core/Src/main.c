@@ -72,6 +72,29 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+uint16_t Modbus_CRC16(uint8_t *data, uint16_t len)
+{
+    uint16_t crc = 0xFFFFU;
+
+
+    // 你来补充：逐字节处理，每个字节处理 8 位
+    uint8_t* temp = data;
+    for(int i=0;i<len;i++){
+    	uint8_t _data = *temp;
+    	crc ^= _data;
+    	for(int j = 0; j<8; j++){
+    		if(crc & 0x0001U){
+    			crc >>= 1;
+				crc ^= 0xA001;
+    		}else{
+    			crc >>= 1;
+    		}
+    	}
+    	temp++;
+    }
+
+    return crc;
+}
 
 /* USER CODE END 0 */
 
@@ -131,6 +154,22 @@ int main(void)
   while (1)
   {
 	  if(rxReady == 1 && txReady == 1){
+		  uint8_t crcValid = 0;
+		  if (rxLen == 8) {
+		      volatile uint16_t calculatedCrc = Modbus_CRC16(rxData, rxLen - 2);
+		      volatile uint16_t frameCrc = (uint16_t)rxData[rxLen - 2]
+		                               | ((uint16_t)rxData[rxLen - 1] << 8);
+		      crcValid = (calculatedCrc == frameCrc);
+		  }else{
+			  rxRestart = 1;
+			  rxReady = 0;
+			  continue;
+		  }
+		  if(crcValid == 0){
+			  rxRestart = 1;
+			  rxReady = 0;
+			  continue;
+		  }
 		  txReady = 0;
 		  if(HAL_UART_Transmit_DMA(&huart1, rxData, rxLen) != HAL_OK){
 			  txReady = 1;
