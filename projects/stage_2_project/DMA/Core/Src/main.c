@@ -45,12 +45,12 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint8_t rxData[32];
-volatile uint16_t rxLen = 0;
-
+uint8_t rxData[8];
 volatile uint8_t rxReady = 0;
 volatile uint8_t txReady = 1;
+// 外设重新接收数据状态
 volatile uint8_t rxRestart = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -96,35 +96,30 @@ int main(void)
   MX_DMA_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
+  if(HAL_UART_Receive_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
 	  Error_Handler();
-  }else{
-	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
   }
 
-/* USER CODE END 2 */
+  /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  if(rxReady == 1 && txReady == 1){
-		  txReady = 0;
-		  if(HAL_UART_Transmit_DMA(&huart1, rxData, rxLen) != HAL_OK){
-			  txReady = 1;
-		  }else{
-			  rxReady = 0;
-		  }
-
-	  }
-	  if(rxRestart == 1){
-		  rxRestart = 0;
-		  if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
-		  	  rxRestart = 1;
-		    }else{
-		  	  __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
-		    }
-	  }
+	if(rxReady == 1 && txReady == 1){
+		txReady = 0;
+		if(HAL_UART_Transmit_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
+			txReady = 1;
+		}else{
+			rxReady = 0;
+		}
+	}
+	if(rxRestart == 1){
+		rxRestart = 0;
+		if(HAL_UART_Receive_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
+			rxRestart = 1;
+		}
+	}
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -169,9 +164,8 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
 	if(huart->Instance == USART1){
-		rxLen = Size;
 		rxReady = 1;
 	}
 }
@@ -180,7 +174,6 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart){
 	if(huart->Instance == USART1){
 		txReady = 1;
 		rxRestart = 1;
-		HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_6);
 	}
 }
 /* USER CODE END 4 */

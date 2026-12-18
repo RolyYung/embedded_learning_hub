@@ -116,3 +116,23 @@ flowchart LR
 此时NDTR设置为0xFFFF. cpu通过`0xFFFF-NDTR`就能知道传输了多少数据.
 
 
+# 实际编程
+***
+1. CubeMX,找到Connectivity,设置USART1, 找到DMAsetting,新增一个USART, 生成代码
+2. 编程: 先完成DMA初始化 再经过UART初始化, main中执行HAL_UART_TRANSMIT_DMA 开启DMA. HAL_OK表示开启成功
+3. USART给DMA发送可以传输数据的请求, DMA从内存开始搬运数据, 搬运完后发出中断通知cpu
+4. USART接收完数据后, 就开始发送数据, 发送完后触发中断, 完成LED灯翻转.
+
+AI推荐理解: 
+1. **CubeMX 配置：**在 Connectivity 中启用 USART1 异步模式，设置 115200、8N1；在 DMA Settings 中添加 **USART1_TX**，使用 DMA1 Channel4、Normal 模式，内存地址递增、外设地址固定、按字节搬运。启用 DMA 通道和 USART1 中断，生成代码。
+    
+2. **程序启动：**先执行 `MX_DMA_Init()`，再执行 `MX_USART1_UART_Init()`。主循环调用 `HAL_UART_Transmit_DMA()`，指定发送数组和长度，启动 DMA 发送。返回 `HAL_OK` 只表示**启动成功**，不表示发送已经完成。
+    
+3. **请求与搬运：**USART1 数据寄存器可以接收下一个字节时，向 DMA 发出请求。DMA 从内存搬一个字节到 USART1，USART1 将数据通过 PA9 发送出去。这个过程不断重复；DMA 搬完指定数量后触发 DMA 中断，CPU 执行 HAL 中断处理，开启 USART 的发送完成中断。**此时最后一个字节可能还没有发完。**
+    
+4. **发送结束与回调：**USART1 将最后一帧的停止位发送完后，触发 USART 中断。CPU 执行 HAL 串口中断处理，HAL 调用你写的 `HAL_UART_TxCpltCallback()`，在其中将 `txReady` 置为 1，并翻转 LED，允许主循环安排下一次发送。
+
+代码理解: 
+HAL_UARTEx_ReceiveToIdle_DMA 替换了 HAL_UART_Receive_DMA函数, 虽然参数不一样但是每次接收到数据后的表现不一样, 原来的就是接收到size量后才会触发中断函数, 而新函数可以在空闲时, 而又得到数据后, 就可以触发中断函数 同时给出当前数据的size.
+我的疑惑点: `__HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);`
+这个代码为什么需要. 一般`__`这个开头的函数 我都会认为是内部函数, 不开放给外部用的
