@@ -45,7 +45,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint8_t rxData[8];
+uint8_t rxData[4];
 volatile uint8_t rxReady = 0;
 volatile uint8_t txReady = 1;
 // 外设重新接收数据状态

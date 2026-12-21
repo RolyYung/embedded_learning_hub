@@ -2702,46 +2702,45 @@ LOAD D:/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externa
  .igot.plt      0x20000010        0x0 D:/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin/../lib/gcc/arm-none-eabi/14.3.1/thumb/v7-m/nofp/crtbegin.o
                 0x20000010                        . = ALIGN (0x4)
 
-.bss            0x20000010       0xfc load address 0x08002ec0
+.bss            0x20000010       0xf8 load address 0x08002ec0
                 0x20000010                        _sbss = .
                 0x20000010                        __bss_start__ = _sbss
  *(.bss)
  .bss           0x20000010       0x1c D:/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin/../lib/gcc/arm-none-eabi/14.3.1/thumb/v7-m/nofp/crtbegin.o
  *(.bss*)
- .bss.rxData    0x2000002c        0x8 ./Core/Src/main.o
+ .bss.rxData    0x2000002c        0x4 ./Core/Src/main.o
                 0x2000002c                rxData
- .bss.rxReady   0x20000034        0x1 ./Core/Src/main.o
-                0x20000034                rxReady
+ .bss.rxReady   0x20000030        0x1 ./Core/Src/main.o
+                0x20000030                rxReady
  .bss.rxRestart
-                0x20000035        0x1 ./Core/Src/main.o
-                0x20000035                rxRestart
- *fill*         0x20000036        0x2 
- .bss.huart1    0x20000038       0x48 ./Core/Src/usart.o
-                0x20000038                huart1
+                0x20000031        0x1 ./Core/Src/main.o
+                0x20000031                rxRestart
+ *fill*         0x20000032        0x2 
+ .bss.huart1    0x20000034       0x48 ./Core/Src/usart.o
+                0x20000034                huart1
  .bss.hdma_usart1_rx
-                0x20000080       0x44 ./Core/Src/usart.o
-                0x20000080                hdma_usart1_rx
+                0x2000007c       0x44 ./Core/Src/usart.o
+                0x2000007c                hdma_usart1_rx
  .bss.hdma_usart1_tx
-                0x200000c4       0x44 ./Core/Src/usart.o
-                0x200000c4                hdma_usart1_tx
- .bss.uwTick    0x20000108        0x4 ./Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.o
-                0x20000108                uwTick
+                0x200000c0       0x44 ./Core/Src/usart.o
+                0x200000c0                hdma_usart1_tx
+ .bss.uwTick    0x20000104        0x4 ./Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.o
+                0x20000104                uwTick
  *(COMMON)
-                0x2000010c                        . = ALIGN (0x4)
-                0x2000010c                        _ebss = .
-                0x2000010c                        __bss_end__ = _ebss
+                0x20000108                        . = ALIGN (0x4)
+                0x20000108                        _ebss = .
+                0x20000108                        __bss_end__ = _ebss
 
 ._user_heap_stack
-                0x2000010c      0x604 load address 0x08002ec0
-                0x20000110                        . = ALIGN (0x8)
- *fill*         0x2000010c        0x4 
+                0x20000108      0x600 load address 0x08002ec0
+                0x20000108                        . = ALIGN (0x8)
                 [!provide]                        PROVIDE (end = .)
-                0x20000110                        PROVIDE (_end = .)
-                0x20000310                        . = (. + _Min_Heap_Size)
- *fill*         0x20000110      0x200 
-                0x20000710                        . = (. + _Min_Stack_Size)
- *fill*         0x20000310      0x400 
-                0x20000710                        . = ALIGN (0x8)
+                0x20000108                        PROVIDE (_end = .)
+                0x20000308                        . = (. + _Min_Heap_Size)
+ *fill*         0x20000108      0x200 
+                0x20000708                        . = (. + _Min_Stack_Size)
+ *fill*         0x20000308      0x400 
+                0x20000708                        . = ALIGN (0x8)
 
 /DISCARD/
  libc.a(*)

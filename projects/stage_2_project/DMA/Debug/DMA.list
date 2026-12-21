@@ -21,9 +21,9 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
   8 .data         00000010  20000000  08002eb0  00004000  2**2
                   CONTENTS, ALLOC, LOAD, DATA
-  9 .bss          000000fc  20000010  08002ec0  00004010  2**2
+  9 .bss          000000f8  20000010  08002ec0  00004010  2**2
                   ALLOC
- 10 ._user_heap_stack 00000604  2000010c  08002ec0  0000410c  2**0
+ 10 ._user_heap_stack 00000600  20000108  08002ec0  00004108  2**0
                   ALLOC
  11 .ARM.attributes 00000029  00000000  00000000  00004010  2**0
                   CONTENTS, READONLY
@@ -198,7 +198,7 @@ int main(void)
  80002b0:	f000 f938 	bl	8000524 <MX_USART1_UART_Init>
   /* USER CODE BEGIN 2 */
   if(HAL_UART_Receive_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
- 80002b4:	2208      	movs	r2, #8
+ 80002b4:	2204      	movs	r2, #4
  80002b6:	491c      	ldr	r1, [pc, #112]	@ (8000328 <main+0x8c>)
  80002b8:	481c      	ldr	r0, [pc, #112]	@ (800032c <main+0x90>)
  80002ba:	f001 fe85 	bl	8001fc8 <HAL_UART_Receive_DMA>
@@ -228,7 +228,7 @@ int main(void)
  80002de:	2200      	movs	r2, #0
  80002e0:	701a      	strb	r2, [r3, #0]
 		if(HAL_UART_Transmit_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
- 80002e2:	2208      	movs	r2, #8
+ 80002e2:	2204      	movs	r2, #4
  80002e4:	4910      	ldr	r1, [pc, #64]	@ (8000328 <main+0x8c>)
  80002e6:	4811      	ldr	r0, [pc, #68]	@ (800032c <main+0x90>)
  80002e8:	f001 fdfe 	bl	8001ee8 <HAL_UART_Transmit_DMA>
@@ -258,7 +258,7 @@ int main(void)
  800030c:	2200      	movs	r2, #0
  800030e:	701a      	strb	r2, [r3, #0]
 		if(HAL_UART_Receive_DMA(&huart1, rxData, sizeof(rxData)) != HAL_OK){
- 8000310:	2208      	movs	r2, #8
+ 8000310:	2204      	movs	r2, #4
  8000312:	4905      	ldr	r1, [pc, #20]	@ (8000328 <main+0x8c>)
  8000314:	4805      	ldr	r0, [pc, #20]	@ (800032c <main+0x90>)
  8000316:	f001 fe57 	bl	8001fc8 <HAL_UART_Receive_DMA>
@@ -272,10 +272,10 @@ int main(void)
 	if(rxReady == 1 && txReady == 1){
  8000326:	e7cf      	b.n	80002c8 <main+0x2c>
  8000328:	2000002c 	.word	0x2000002c
- 800032c:	20000038 	.word	0x20000038
- 8000330:	20000034 	.word	0x20000034
+ 800032c:	20000034 	.word	0x20000034
+ 8000330:	20000030 	.word	0x20000030
  8000334:	20000000 	.word	0x20000000
- 8000338:	20000035 	.word	0x20000035
+ 8000338:	20000031 	.word	0x20000031
 
 0800033c <SystemClock_Config>:
 /**
@@ -394,7 +394,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
  80003d4:	4770      	bx	lr
  80003d6:	bf00      	nop
  80003d8:	40013800 	.word	0x40013800
- 80003dc:	20000034 	.word	0x20000034
+ 80003dc:	20000030 	.word	0x20000030
 
 080003e0 <HAL_UART_TxCpltCallback>:
 
@@ -426,7 +426,7 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart){
  8000406:	4770      	bx	lr
  8000408:	40013800 	.word	0x40013800
  800040c:	20000000 	.word	0x20000000
- 8000410:	20000035 	.word	0x20000035
+ 8000410:	20000031 	.word	0x20000031
 
 08000414 <Error_Handler>:
 /**
@@ -705,7 +705,7 @@ void DMA1_Channel4_IRQHandler(void)
  80004e6:	bf00      	nop
  80004e8:	bd80      	pop	{r7, pc}
  80004ea:	bf00      	nop
- 80004ec:	200000c4 	.word	0x200000c4
+ 80004ec:	200000c0 	.word	0x200000c0
 
 080004f0 <DMA1_Channel5_IRQHandler>:
 
@@ -729,7 +729,7 @@ void DMA1_Channel5_IRQHandler(void)
  80004fa:	bf00      	nop
  80004fc:	bd80      	pop	{r7, pc}
  80004fe:	bf00      	nop
- 8000500:	20000080 	.word	0x20000080
+ 8000500:	2000007c 	.word	0x2000007c
 
 08000504 <USART1_IRQHandler>:
 
@@ -753,7 +753,7 @@ void USART1_IRQHandler(void)
  800050e:	bf00      	nop
  8000510:	bd80      	pop	{r7, pc}
  8000512:	bf00      	nop
- 8000514:	20000038 	.word	0x20000038
+ 8000514:	20000034 	.word	0x20000034
 
 08000518 <SystemInit>:
   * @note   This function should be used only after reset.
@@ -839,7 +839,7 @@ void MX_USART1_UART_Init(void)
  800056a:	bf00      	nop
  800056c:	bd80      	pop	{r7, pc}
  800056e:	bf00      	nop
- 8000570:	20000038 	.word	0x20000038
+ 8000570:	20000034 	.word	0x20000034
  8000574:	40013800 	.word	0x40013800
 
 08000578 <HAL_UART_MspInit>:
@@ -1053,9 +1053,9 @@ void HAL_UART_MspInit(UART_HandleTypeDef* uartHandle)
  80006b0:	40013800 	.word	0x40013800
  80006b4:	40021000 	.word	0x40021000
  80006b8:	40010800 	.word	0x40010800
- 80006bc:	20000080 	.word	0x20000080
+ 80006bc:	2000007c 	.word	0x2000007c
  80006c0:	40020058 	.word	0x40020058
- 80006c4:	200000c4 	.word	0x200000c4
+ 80006c4:	200000c0 	.word	0x200000c0
  80006c8:	40020044 	.word	0x40020044
 
 080006cc <Reset_Handler>:
@@ -1142,7 +1142,7 @@ LoopFillZerobss:
   ldr r2, =_sbss
  800070c:	20000010 	.word	0x20000010
   ldr r4, =_ebss
- 8000710:	2000010c 	.word	0x2000010c
+ 8000710:	20000108 	.word	0x20000108
 
 08000714 <ADC1_2_IRQHandler>:
  * @retval : None
@@ -1290,7 +1290,7 @@ __weak void HAL_IncTick(void)
  80007bc:	bc80      	pop	{r7}
  80007be:	4770      	bx	lr
  80007c0:	2000000c 	.word	0x2000000c
- 80007c4:	20000108 	.word	0x20000108
+ 80007c4:	20000104 	.word	0x20000104
 
 080007c8 <HAL_GetTick>:
   * @note  This function is declared as __weak to be overwritten in case of other
@@ -1309,7 +1309,7 @@ __weak uint32_t HAL_GetTick(void)
  80007d2:	46bd      	mov	sp, r7
  80007d4:	bc80      	pop	{r7}
  80007d6:	4770      	bx	lr
- 80007d8:	20000108 	.word	0x20000108
+ 80007d8:	20000104 	.word	0x20000104
 
 080007dc <__NVIC_SetPriorityGrouping>:
            In case of a conflict between priority grouping and available
