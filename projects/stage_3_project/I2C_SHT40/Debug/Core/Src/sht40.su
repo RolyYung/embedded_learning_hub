@@ -1,0 +1,2 @@
+../Core/Src/sht40.c:10:16:SHT40_CRC8	24	static
+../Core/Src/sht40.c:34:14:SHT40_Read	48	static
