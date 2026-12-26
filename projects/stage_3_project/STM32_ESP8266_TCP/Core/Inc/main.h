@@ -59,6 +59,8 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LED_Pin GPIO_PIN_3
 #define LED_GPIO_Port GPIOA
+#define Buzzer_Pin GPIO_PIN_6
+#define Buzzer_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 

@@ -674,8 +674,11 @@ uint16_t Modbus_TCP_Process(
             {
                 buzzer_state = state;
 
-                // 暂时禁用蜂鸣器硬件输出
-                // 明天补充 GPIO 控制代码
+                HAL_GPIO_WritePin(
+					GPIOA,
+					GPIO_PIN_6,
+					buzzer_state ? GPIO_PIN_SET : GPIO_PIN_RESET
+				);
             }
 
             memcpy(resp + 8, req + 8, 4);
@@ -805,7 +808,6 @@ int main(void)
   MX_GPIO_Init();
   MX_UART4_Init();
   MX_I2C2_Init();
-  /* USER CODE BEGIN 2 */
   /* USER CODE BEGIN 2 */
 
   HAL_Delay(2000);
