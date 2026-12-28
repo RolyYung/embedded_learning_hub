@@ -91,13 +91,14 @@ int main(void)
   MX_I2C2_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(10);
-  HAL_StatusTypeDef status;
-  status = HAL_I2C_IsDeviceReady(
-      &hi2c2,
-      0x44 << 1,
-      3,
-      100
-  );
+  if(HAL_I2C_IsDeviceReady(
+	&hi2c2,
+	0x44 << 1,
+	3,
+	100) != HAL_OK){
+	  Error_Handler();
+  }
+
 
   float temperature = 0.0f;
   float humidity = 0.0f;
@@ -111,6 +112,9 @@ int main(void)
   while (1)
   {
 	  read_status = SHT40_Read(&hi2c2, &temperature, &humidity);
+	  if(read_status != HAL_OK){
+		  Error_Handler();
+	  }
 
 	  HAL_Delay(1000);
 
