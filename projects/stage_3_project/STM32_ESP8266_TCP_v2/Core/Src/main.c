@@ -99,7 +99,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   HAL_Delay(2000);
   // WiFi连接初始化
-  if (ESP8266_StartReceive() != HAL_OK)
+  if (ESP8266_Init() != HAL_OK)
   {
       Error_Handler();
   }
