@@ -25,6 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "esp8266.h"
 
 /* USER CODE END Includes */
 
@@ -96,6 +97,21 @@ int main(void)
   MX_UART4_Init();
   MX_I2C2_Init();
   /* USER CODE BEGIN 2 */
+  HAL_Delay(2000);
+  // WiFi连接初始化
+  if (ESP8266_StartReceive() != HAL_OK)
+  {
+      Error_Handler();
+  }
+  if(ESP8266_WiFi_Init() != HAL_OK)
+  {
+    Error_Handler();
+  }
+  // tcp服务器初始化
+  if(ESP8266_TCP_Server_Init() != HAL_OK)
+  {
+    Error_Handler();
+  }
 
   /* USER CODE END 2 */
 

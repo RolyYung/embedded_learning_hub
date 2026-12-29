@@ -4,6 +4,8 @@
 #include "stm32f1xx_hal.h"
 
 #define RES_BUF_SIZE 256
+#define DMA_RX_BUF_SIZE 256
+
 
 HAL_StatusTypeDef ESP8266_SendCommand(
     const char *cmd,
@@ -14,6 +16,8 @@ void ESP8266_AppendResponse(
     const uint8_t *data,
     uint16_t size
 );
+
+HAL_StatusTypeDef ESP8266_StartReceive(void);
 
 HAL_StatusTypeDef ESP8266_WiFi_Init(void);
 HAL_StatusTypeDef ESP8266_TCP_Server_Init(void);

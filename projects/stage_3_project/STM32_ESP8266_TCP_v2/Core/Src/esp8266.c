@@ -6,6 +6,9 @@ static char response[RES_BUF_SIZE];
 static volatile uint16_t response_len;
 static volatile uint8_t response_overflow;
 
+// DMA接收缓冲区
+static uint8_t dma_rx_buf[DMA_RX_BUF_SIZE];
+
 // TCP流式输入,衔接多次接收的响应数据
 void ESP8266_AppendResponse(
     const uint8_t *data,
@@ -82,3 +85,68 @@ HAL_StatusTypeDef ESP8266_SendCommand(
         return HAL_TIMEOUT;
     }
 
+HAL_StatusTypeDef ESP8266_StartReceive(void)
+{
+    HAL_StatusTypeDef status;
+    status = HAL_UARTEx_ReceiveToIdle_DMA(
+        &huart4,
+        dma_rx_buf,
+        DMA_RX_BUF_SIZE
+    );
+
+    if (status == HAL_OK)
+    {
+        __HAL_DMA_DISABLE_IT(huart4.hdmarx, DMA_IT_HT);
+    }
+    return status;
+}
+
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+{
+    if (huart->Instance == UART4)
+    {
+        ESP8266_AppendResponse(dma_rx_buf, Size);
+        ESP8266_StartReceive();
+    }
+}
+
+HAL_StatusTypeDef ESP8266_WiFi_Init(void){
+    HAL_StatusTypeDef status;
+
+    status = ESP8266_SendCommand(
+        "AT\r\n", "\r\nOK\r\n", 1000);
+
+    if (status != HAL_OK)
+        return status;
+
+    status = ESP8266_SendCommand(
+        "AT+CWMODE=1\r\n", "\r\nOK\r\n", 1000);
+
+    if (status != HAL_OK)
+        return status;
+
+    return ESP8266_SendCommand(
+        "AT+CWJAP=\"ROLY-WIFI\",\"77b52=4K\"\r\n",
+        "\r\nOK\r\n", 10000);
+}
+
+HAL_StatusTypeDef ESP8266_TCP_Server_Init(void)
+{
+    HAL_StatusTypeDef status;
+
+    status = ESP8266_SendCommand(
+        "AT+CIPMODE=0\r\n", "\r\nOK\r\n", 1000);
+
+    if (status != HAL_OK)
+        return status;
+
+    status = ESP8266_SendCommand(
+        "AT+CIPMUX=1\r\n", "\r\nOK\r\n", 1000);
+
+    if (status != HAL_OK)
+        return status;
+
+    return ESP8266_SendCommand(
+        "AT+CIPSERVER=1,8080\r\n",
+        "\r\nOK\r\n", 1000);
+}
