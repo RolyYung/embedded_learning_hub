@@ -22,10 +22,12 @@
 #include "i2c.h"
 #include "usart.h"
 #include "gpio.h"
+#include "iwdg.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "esp8266.h"
+#include "modbus.h"
 
 /* USER CODE END Includes */
 
@@ -47,8 +49,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint8_t rx_buf[256];
-volatile uint32_t rx_len = 0;
+
 
 /* USER CODE END PV */
 
@@ -96,29 +97,23 @@ int main(void)
   MX_DMA_Init();
   MX_UART4_Init();
   MX_I2C2_Init();
+  MX_IWDG_Init();
   /* USER CODE BEGIN 2 */
-  HAL_Delay(2000);
-  // WiFi连接初始化
-  if (ESP8266_Init() != HAL_OK)
-  {
-      Error_Handler();
-  }
-  if(ESP8266_WiFi_Init() != HAL_OK)
-  {
-    Error_Handler();
-  }
-  // tcp服务器初始化
-  if(ESP8266_TCP_Server_Init() != HAL_OK)
-  {
-    Error_Handler();
-  }
+  if (ESP8266_Init() != HAL_OK) Error_Handler();
 
+  uint32_t last_sample = HAL_GetTick();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    HAL_IWDG_Refresh(&hiwdg);
+    if (HAL_GetTick() - last_sample >= 1000) {
+        last_sample = HAL_GetTick();
+        Modbus_UpdateSensor();
+    }
+    ESP8266_Process();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
