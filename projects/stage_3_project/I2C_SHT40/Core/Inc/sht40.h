@@ -10,7 +10,7 @@
 
 #include "stm32f1xx_hal.h"
 
-#define SHT40_ADDRESS (0x44 << 1)
+#define SHT40_ADDRESS (0x44 << 1) // 0x88
 #define SHT40_CMD_MEASURE 0xFD
 
 typedef enum

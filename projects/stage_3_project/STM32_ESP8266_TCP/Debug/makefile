@@ -61,7 +61,7 @@ main-build: STM32_ESP8266_TCP.elf secondary-outputs
 
 # Tool invocations
 STM32_ESP8266_TCP.elf STM32_ESP8266_TCP.map: $(OBJS) $(USER_OBJS) D:\embedded_learning_hub\projects\stage_3_project\STM32_ESP8266_TCP\STM32F103RETX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "STM32_ESP8266_TCP.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m3 -T"D:\embedded_learning_hub\projects\stage_3_project\STM32_ESP8266_TCP\STM32F103RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="STM32_ESP8266_TCP.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+	arm-none-eabi-gcc -o "STM32_ESP8266_TCP.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m3 -T"D:\embedded_learning_hub\projects\stage_3_project\STM32_ESP8266_TCP\STM32F103RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="STM32_ESP8266_TCP.map" -Wl,--gc-sections -static -z noexecstack --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

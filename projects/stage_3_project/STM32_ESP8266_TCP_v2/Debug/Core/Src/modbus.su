@@ -1,0 +1,2 @@
+../Core/Src/modbus.c:15:6:Modbus_UpdateSensor	24	static
+../Core/Src/modbus.c:28:10:Modbus_Reply	40	static

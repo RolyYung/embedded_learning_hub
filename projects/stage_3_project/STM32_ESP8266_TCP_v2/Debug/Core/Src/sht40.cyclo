@@ -1,0 +1,2 @@
+../Core/Src/sht40.c:10:16:SHT40_CRC8	4
+../Core/Src/sht40.c:34:14:SHT40_Read	11

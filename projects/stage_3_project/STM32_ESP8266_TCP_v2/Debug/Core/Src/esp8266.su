@@ -1,0 +1,7 @@
+../Core/Src/esp8266.c:16:26:StartReceive	16	static
+../Core/Src/esp8266.c:23:6:HAL_UARTEx_RxEventCallback	16	static
+../Core/Src/esp8266.c:34:13:RemoveBytes	16	static,ignoring_inline_asm
+../Core/Src/esp8266.c:49:12:ReadMessage	48	static
+../Core/Src/esp8266.c:93:26:Send	160	static
+../Core/Src/esp8266.c:106:19:ESP8266_Init	24	static
+../Core/Src/esp8266.c:129:6:ESP8266_Process	200	static

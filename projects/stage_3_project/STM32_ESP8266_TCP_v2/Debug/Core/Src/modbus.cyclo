@@ -1,0 +1,2 @@
+../Core/Src/modbus.c:15:6:Modbus_UpdateSensor	3
+../Core/Src/modbus.c:28:10:Modbus_Reply	12
