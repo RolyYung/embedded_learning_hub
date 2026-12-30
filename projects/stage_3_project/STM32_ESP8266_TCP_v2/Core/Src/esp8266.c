@@ -164,6 +164,7 @@ void ESP8266_Process(void)
     uint16_t size = Modbus_Reply(request, frame, reply);
     used -= frame;
     memmove(request, request + frame, used);
+    if (size == 0) return;  // 已移除当前帧，不发送回复
 
     char cmd[32];
     snprintf(cmd, sizeof(cmd), "AT+CIPSEND=%u,%u\r\n", link_id, (unsigned)size);
