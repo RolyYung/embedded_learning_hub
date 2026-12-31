@@ -18,7 +18,6 @@ void Modbus_UpdateSensor(void)
     sensor_ok = (SHT40_Read(&hi2c2, &temp, &humidity) == SHT40_OK);
     if (!sensor_ok) return;
 
-    // 寄存器只存整数，例如 23.56 摄氏度存为 2356。
     input[0] = (uint16_t)(int16_t)(temp * 100 + (temp >= 0 ? 0.5f : -0.5f));
     input[1] = (uint16_t)(humidity * 100 + 0.5f);
 }
